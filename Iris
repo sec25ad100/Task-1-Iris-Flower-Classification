@@ -1,0 +1,77 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+# Load Dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Convert into DataFrame
+df = pd.DataFrame(X, columns=iris.feature_names)
+df["species"] = y
+
+print("First Five Rows:")
+print(df.head())
+
+print("\nDataset Shape:", df.shape)
+
+# Split Dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Feature Scaling
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Create and Train Model
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Model Evaluation
+accuracy = accuracy_score(y_test, y_pred)
+print("\nModel Accuracy:", accuracy * 100, "%")
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred, target_names=iris.target_names))
+
+# Confusion Matrix
+cm = confusion_matrix(y_test, y_pred)
+print("\nConfusion Matrix:")
+print(cm)
+
+# Visualize Confusion Matrix
+plt.figure(figsize=(6, 4))
+plt.imshow(cm, cmap="Blues")
+plt.title("Iris Flower Classification")
+plt.xlabel("Predicted Species")
+plt.ylabel("Actual Species")
+plt.xticks(range(3), iris.target_names)
+plt.yticks(range(3), iris.target_names)
+plt.colorbar()
+
+for i in range(3):
+    for j in range(3):
+        plt.text(j, i, cm[i, j], ha="center", va="center")
+
+plt.tight_layout()
+plt.show()
+
+# Predict New Flower
+new_flower = [[5.1, 3.5, 1.4, 0.2]]
+new_flower_scaled = scaler.transform(new_flower)
+
+prediction = model.predict(new_flower_scaled)
+
+print("\nPredicted Flower Species:", iris.target_names[prediction[0]])
